@@ -1,0 +1,49 @@
+[project]
+name = "postgen-ai-creative-studio"
+version = "0.1.0"
+description = "AI Creative Studio Platform — Agentic Chained RAG, HITL Approval, and Headless ComfyUI"
+readme = "README.md"
+requires-python = ">=3.11"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+exclude = [
+    ".git",
+    ".venv",
+    "frontend",
+    "node_modules",
+    "infra",
+]
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "B",   # flake8-bugbear
+    "UP",  # pyupgrade
+    "SIM", # flake8-simplify
+    "S",   # flake8-bandit (security hygiene)
+]
+ignore = [
+    "S101", # allow assert in tests
+]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S101", "S105", "S106"]
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = [
+    "backend/tests",
+    "worker/tests",
+]
+addopts = "-ra -q --strict-markers"
+asyncio_mode = "auto"
+markers = [
+    "unit: fast unit tests without external services",
+    "integration: tests requiring Postgres/MinIO/Redis",
+    "compliance: ASCI / MeitY / multi-tenant / license-gating guardrails",
+]
