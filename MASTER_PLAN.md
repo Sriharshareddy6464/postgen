@@ -152,56 +152,57 @@ flowchart TD
 **Branch:** `dev` | **Exit Gate:** `docker compose up` brings all core infra services healthy; Alembic migrations run cleanly; S3/MinIO bucket init & queue smoke tests pass.
 
 #### Task 1.1 — Environment & Configuration Contract
-- [ ] Define Pydantic `Settings` config shared pattern for `backend` and `worker`:
-  - [ ] `DATABASE_URL`
-  - [ ] `S3_ENDPOINT_URL` (optional; unset on AWS)
-  - [ ] `S3_BUCKET_ASSETS`, `S3_BUCKET_MODELS`, `S3_BUCKET_EXPORTS`, `AWS_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`
-  - [ ] `QUEUE_BACKEND` (`redis` | `sqs`), `REDIS_URL`, `SQS_QUEUE_URL`, `SQS_DLQ_URL`
-  - [ ] `COMFYUI_BASE_URL`, `BASE_MODEL_NAME`, `MAX_BATCH_SIZE`, `MODEL_QUANTIZATION`
-  - [ ] `LLM_PROVIDER`, `LLM_MODEL`, `EMBEDDING_MODEL`
-  - [ ] `COMMERCIAL_LICENSE_KEYS_JSON` (optional map of licensed non-commercial weights)
-- [ ] Create local `.env.local` template instructions (gitignored)
+- [x] Define Pydantic `Settings` config shared pattern for `backend` and `worker`:
+  - [x] `DATABASE_URL`
+  - [x] `S3_ENDPOINT_URL` (optional; unset on AWS)
+  - [x] `S3_BUCKET_ASSETS`, `S3_BUCKET_MODELS`, `S3_BUCKET_EXPORTS`, `AWS_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`
+  - [x] `QUEUE_BACKEND` (`redis` | `sqs`), `REDIS_URL`, `SQS_QUEUE_URL`, `SQS_DLQ_URL`
+  - [x] `COMFYUI_BASE_URL`, `BASE_MODEL_NAME`, `MAX_BATCH_SIZE`, `MODEL_QUANTIZATION`
+  - [x] `LLM_PROVIDER`, `LLM_MODEL`, `EMBEDDING_MODEL`
+  - [x] `COMMERCIAL_LICENSE_KEYS_JSON` (optional map of licensed non-commercial weights)
+- [x] Create local `.env.local` template instructions (`docs/local-env-setup.md`, `.env.local` gitignored)
 
 #### Task 1.2 — Docker Compose Stack (`docker-compose.yml`)
-- [ ] `postgres` service using `pgvector/pgvector:pg16` with healthcheck & named volume
-- [ ] `minio` service with console port, healthcheck, named volume, and one-shot `minio-init` job creating buckets (`brand-assets`, `client-loras`, `campaign-outputs`, `comfy-workflows`)
-- [ ] `redis` service (or LocalStack SQS — per Decision 2) with healthcheck
-- [ ] Placeholder container profiles for `backend`, `worker`, `frontend`, and GPU-profiled `comfyui`
-- [ ] Ensure zero hardcoded `localhost` inter-service URLs (use Docker DNS service names via env vars)
+- [x] `postgres` service using `pgvector/pgvector:pg16` with healthcheck & named volume
+- [x] `minio` service with console port, healthcheck, named volume, and one-shot `minio-init` job creating buckets (`brand-assets`, `client-loras`, `campaign-outputs`, `comfy-workflows`)
+- [x] `redis` service with healthcheck (per confirmed Decision 2)
+- [x] Profiled container definitions for `backend`, `worker`, `frontend`, and GPU-profiled `comfyui`
+- [x] Ensure zero hardcoded `localhost` inter-service URLs (use Docker DNS service names via env vars)
 
 #### Task 1.3 — PostgreSQL Schema & Migrations (Alembic + `pgvector`)
-- [ ] Enable `vector` and `pgcrypto` extensions in initial migration
-- [ ] Design & migrate core tables:
-  - [ ] `users` (`id`, `email`, `role`, `created_at`)
-  - [ ] `clients` (`id`, `name`, `profile_type` enum `CONTRACTED_CLIENT` | `INTERNAL_SPEC`, `authorization_doc_ref`, `hex_palette`, `typography_rules`, `brand_guidelines`, `allowed_claims`, `disclaimer_text`, `is_active`, `created_at`)
-  - [ ] `client_assets` (`id`, `client_id` FK, `asset_type` `logo|packshot|lora|reference`, `s3_key`, `mime_type`, `metadata_json`, `sha256`, `created_at`)
-  - [ ] `festival_knowledge` (`id`, `festival_name`, `region`, `dates_json`, `motifs_json`, `color_palette_json`, `tone`, `cultural_redlines_json`, `embedding vector(...)`, `updated_at`)
-  - [ ] `brand_knowledge_chunks` (`id`, `client_id` FK **mandatory index**, `source_type`, `content`, `metadata_json`, `embedding vector(...)`, `created_at`)
-  - [ ] `campaign_knowledge_links` (synthesized Brand × Festival × Trend relationships persisted back to KB, scoped by `client_id`)
-  - [ ] `model_registry` (`id`, `model_key`, `display_name`, `model_filename`, `license_name`, `commercial_allowed` bool, `requires_license_key` bool, `min_vram_gb`, `task_type` `poster|photoreal|style|video`, `is_default`, `env_override_key`)
-  - [ ] `style_presets` (`id`, `style_key`, `label`, `workflow_template`, `lora_s3_key`, `prompt_prefix`, `prompt_suffix`, `default_model_key`, `is_active`)
-  - [ ] `campaigns` (`id`, `client_id` FK, `created_by`, `prompt`, `status`, `langgraph_thread_id`, `extracted_intent_json`, `campaign_brief_json`, `cultural_flags_json`, `asci_flags_json`, `created_at`, `updated_at`)
-  - [ ] `campaign_concepts` (`id`, `campaign_id` FK, `batch_type` `PREVIEW|FANOUT`, `aspect_ratio`, `style_key`, `model_key`, `seed`, `prompt_used`, `s3_key`, `is_winner`, `disclosure_label`, `spec_watermark_applied`, `provenance_embedded`, `created_at`)
-  - [ ] `campaign_approvals` (`id`, `campaign_id` FK, `concept_id` FK, `approval_status` `APPROVED|REJECTED|CHANGES_REQUESTED`, `user_id` FK, `notes`, `edited_copy_json`, `created_at`)
-  - [ ] `jobs` (`id`, `campaign_id` FK, `client_id` FK, `job_type`, `status` `QUEUED|RUNNING|SUCCEEDED|FAILED|DLQ`, `payload_json`, `result_json`, `error_message`, `attempts`, `created_at`, `updated_at`)
-  - [ ] `audit_logs` (`id`, `actor_user_id`, `client_id`, `action`, `resource_type`, `resource_id`, `metadata_json`, `created_at`)
-- [ ] Add LangGraph PostgreSQL checkpoint tables setup (`langgraph-checkpoint-postgres`)
-- [ ] Add HNSW / IVFFlat indexes on vector columns + composite `(client_id, ...)` indexes
+- [x] Enable `vector` and `pgcrypto` extensions in initial migration
+- [x] Design & migrate core tables:
+  - [x] `users` (`id`, `email`, `role`, `created_at`)
+  - [x] `clients` (`id`, `name`, `profile_type` enum `CONTRACTED_CLIENT` | `INTERNAL_SPEC`, `authorization_doc_ref`, `hex_palette`, `typography_rules`, `brand_guidelines`, `allowed_claims`, `disclaimer_text`, `is_active`, `created_at`)
+  - [x] `client_assets` (`id`, `client_id` FK, `asset_type` `logo|packshot|lora|reference`, `s3_key`, `mime_type`, `metadata_json`, `sha256`, `created_at`)
+  - [x] `festival_knowledge` (`id`, `festival_name`, `region`, `dates_json`, `motifs_json`, `color_palette_json`, `tone`, `cultural_redlines_json`, `embedding vector(...)`, `updated_at`)
+  - [x] `brand_knowledge_chunks` (`id`, `client_id` FK **mandatory index**, `source_type`, `content`, `metadata_json`, `embedding vector(...)`, `created_at`)
+  - [x] `campaign_knowledge_links` (synthesized Brand × Festival × Trend relationships persisted back to KB, scoped by `client_id`)
+  - [x] `model_registry` (`id`, `model_key`, `display_name`, `model_filename`, `license_name`, `commercial_allowed` bool, `requires_license_key` bool, `min_vram_gb`, `task_type` `poster|photoreal|style|video`, `is_default`, `env_override_key`)
+  - [x] `style_presets` (`id`, `style_key`, `label`, `workflow_template`, `lora_s3_key`, `prompt_prefix`, `prompt_suffix`, `default_model_key`, `is_active`)
+  - [x] `campaigns` (`id`, `client_id` FK, `created_by`, `prompt`, `status`, `langgraph_thread_id`, `extracted_intent_json`, `campaign_brief_json`, `cultural_flags_json`, `asci_flags_json`, `created_at`, `updated_at`)
+  - [x] `campaign_concepts` (`id`, `campaign_id` FK, `batch_type` `PREVIEW|FANOUT`, `aspect_ratio`, `style_key`, `model_key`, `seed`, `prompt_used`, `s3_key`, `is_winner`, `disclosure_label`, `spec_watermark_applied`, `provenance_embedded`, `created_at`)
+  - [x] `campaign_approvals` (`id`, `campaign_id` FK, `concept_id` FK, `approval_status` `APPROVED|REJECTED|CHANGES_REQUESTED`, `user_id` FK, `notes`, `edited_copy_json`, `created_at`)
+  - [x] `jobs` (`id`, `campaign_id` FK, `client_id` FK, `job_type`, `status` `QUEUED|RUNNING|SUCCEEDED|FAILED|DLQ`, `payload_json`, `result_json`, `error_message`, `attempts`, `created_at`, `updated_at`)
+  - [x] `audit_logs` (`id`, `actor_user_id`, `client_id`, `action`, `resource_type`, `resource_id`, `metadata_json`, `created_at`)
+- [x] Add LangGraph PostgreSQL checkpoint tables setup (`backend/app/db/checkpoint.py`)
+- [x] Add HNSW indexes on vector columns + composite `(client_id, ...)` indexes
 
 #### Task 1.4 — Seed Data Scripts
-- [ ] Seed `model_registry` with:
-  - [ ] `Qwen-Image` (Apache 2.0, `COMMERCIAL_ALLOWED=true`, default poster/typography)
-  - [ ] `GLM-Image` (MIT, `COMMERCIAL_ALLOWED=true`)
-  - [ ] `FLUX.2 [klein] 4B` (Apache 2.0, `COMMERCIAL_ALLOWED=true`, fast previews)
-  - [ ] `FLUX.2 [dev]` (`COMMERCIAL_ALLOWED=false` unless active commercial license configured)
-  - [ ] `SDXL` / `SD 3.5 Large` (flagged with accurate license metadata)
-- [ ] Seed `style_presets`: *B&W Line Sketch*, *Minimalist Vector*, *Hyper-Realistic Studio*, *Festive 3D*
-- [ ] Seed initial Indian Festival Core Memory entries (Christmas, Diwali, Sankranti, Holi, Eid, Onam, Navratri, Pongal, Ganesh Chaturthi) including regional nuances & cultural sensitivity redlines
-- [ ] Seed 1 sample `INTERNAL_SPEC` demo profile (e.g., Maggi demo for spec pitch) and 1 synthetic `CONTRACTED_CLIENT` profile with dummy packshot/logo + verified claims
+- [x] Seed `model_registry` with:
+  - [x] `Qwen-Image` (Apache 2.0, `COMMERCIAL_ALLOWED=true`, default poster/typography)
+  - [x] `GLM-Image` (MIT, `COMMERCIAL_ALLOWED=true`)
+  - [x] `FLUX.2 [klein] 4B` (Apache 2.0, `COMMERCIAL_ALLOWED=true`, fast previews)
+  - [x] `FLUX.2 [dev]` (`COMMERCIAL_ALLOWED=false` unless active commercial license configured)
+  - [x] `SDXL` / `SD 3.5 Large` (flagged with accurate license metadata)
+- [x] Seed `style_presets`: *B&W Line Sketch*, *Minimalist Vector*, *Hyper-Realistic Studio*, *Festive 3D*
+- [x] Seed initial Indian Festival Core Memory entries (Christmas, Diwali, Sankranti, Holi, Eid, Onam, Navratri, Pongal, Ganesh Chaturthi) including regional nuances & cultural sensitivity redlines
+- [x] Seed 1 sample `INTERNAL_SPEC` demo profile (e.g., Maggi demo for spec pitch) and 1 synthetic `CONTRACTED_CLIENT` profile with dummy packshot/logo + verified claims
 
 #### Task 1.5 — Milestone 1 Wrap-Up
-- [ ] Verify clean boot from scratch (`docker compose down -v` → `up` → migrate → seed)
-- [ ] Commit all M1 changes on `dev` and push `origin dev`
+- [ ] Verify clean live boot from scratch (`docker compose down -v` → `up` → migrate → seed) — *requires Docker Desktop daemon running + `.env.local`*
+- [x] Validate `docker compose config --quiet` and `python -m compileall` across all M1 modules
+- [x] Commit all M1 changes on `dev` and push `origin dev`
 
 ---
 
