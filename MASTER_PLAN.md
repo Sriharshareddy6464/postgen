@@ -113,7 +113,7 @@ Before writing application code in M1+, confirm these choices from `project_cont
 - [ ] **Local GPU VRAM tier:** e.g., 6 GB / 8 GB / 12 GB+ (determines default `.env.local` quantized `BASE_MODEL_NAME`)
 - [ ] **Browser trend agent engine:** Playwright (self-hosted, zero API cost) vs Firecrawl (managed)
 - [ ] **Auth strategy for MVP v1:** Lightweight JWT + RBAC (`admin`, `creative`, `reviewer`) vs OIDC/SSO stub
-- [ ] **Doc hygiene cleanup:** Fix `S##` typo on line 5 of `AGENTS.md` and align `context.md` vs `project_context.md` reference in `project_context.md`
+- [x] **Doc hygiene cleanup:** Fix `S##` typo on line 5 of `AGENTS.md` and align `context.md` vs `project_context.md` reference in `project_context.md`
 
 ---
 
@@ -127,25 +127,25 @@ Before writing application code in M1+, confirm these choices from `project_cont
 - [x] Verify `dev` branch tracks `origin/dev`
 - [x] Create local `staged` and `prod` branches at initial commit baseline (`d3347c0`)
 - [x] Draft `MASTER_PLAN.md` and commit on `dev`
-- [ ] Push `staged` and `prod` baseline branches to `origin` (after user confirmation)
-- [ ] Configure commit message conventions & PR/release checklist (`CONTRIBUTING.md` or README section)
+- [x] Push `staged` and `prod` baseline branches to `origin` (after user confirmation)
+- [x] Configure commit message conventions & PR/release checklist (`CONTRIBUTING.md` or README section)
 
 #### Task 0.2 — Monorepo Directory Structure & Config Files
-- [ ] Create skeleton directories:
-  - [ ] `frontend/`
-  - [ ] `backend/app/api/`, `backend/app/agents/`, `backend/app/services/`, `backend/app/models/`, `backend/app/schemas/`, `backend/app/workflows/`, `backend/app/compliance/`, `backend/tests/`
-  - [ ] `worker/app/`, `worker/tests/`
-  - [ ] `comfyui/scripts/`
-  - [ ] `infra/terraform/modules/{vpc,data,ecs_app,gpu_worker}/` and `infra/terraform/environments/prod/`
-  - [ ] `scripts/` (seed scripts, DB init, local helper commands)
-- [ ] Add `.gitignore` covering `.env.local`, `.env`, `*.safetensors`, `*.ckpt`, `*.gguf`, `node_modules/`, `.next/`, `__pycache__/`, `.venv/`, MinIO/Postgres volumes
-- [ ] Add `.env.example` (zero secrets, documented env vars for local & AWS parity)
-- [ ] Add `pyproject.toml` / Ruff / Black / pytest configuration and basic `Makefile` (or PowerShell `scripts/dev.ps1`)
-- [ ] Clean up minor markdown typos (`AGENTS.md` line 5 `S##`, `project_context.md` monorepo doc name) if approved
+- [x] Create skeleton directories:
+  - [x] `frontend/`
+  - [x] `backend/app/api/`, `backend/app/agents/`, `backend/app/services/`, `backend/app/models/`, `backend/app/schemas/`, `backend/app/workflows/`, `backend/app/compliance/`, `backend/tests/`
+  - [x] `worker/app/`, `worker/tests/`
+  - [x] `comfyui/scripts/`
+  - [x] `infra/terraform/modules/{vpc,data,ecs_app,gpu_worker}/` and `infra/terraform/environments/prod/`
+  - [x] `scripts/` (seed scripts, DB init, local helper commands)
+- [x] Add `.gitignore` covering `.env.local`, `.env`, `*.safetensors`, `*.ckpt`, `*.gguf`, `node_modules/`, `.next/`, `__pycache__/`, `.venv/`, MinIO/Postgres volumes
+- [x] Add `.env.example` (zero secrets, documented env vars for local & AWS parity)
+- [x] Add `pyproject.toml` / Ruff / Black / pytest configuration and basic `Makefile` (or PowerShell `scripts/dev.ps1`)
+- [x] Clean up minor markdown typos (`AGENTS.md` line 5 `S##`, `project_context.md` monorepo doc name) if approved
 
 #### Task 0.3 — Milestone 0 Wrap-Up
-- [ ] Add and commit all M0 scaffolding updates on `dev`
-- [ ] Push `dev` to `origin` (`git push origin dev`)
+- [x] Add and commit all M0 scaffolding updates on `dev`
+- [x] Push `dev` to `origin` (`git push origin dev`)
 
 ---
 

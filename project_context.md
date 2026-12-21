@@ -48,7 +48,7 @@ Models are decoupled from the app and routed dynamically via ComfyUI API JSON te
 
 ```text
 ai-studio-platform/
-├── context.md                 # This file (architecture & rules)
+├── project_context.md         # This file (architecture & rules)
 ├── docker-compose.yml         # Phase 1: Full local stack
 ├── .env.local                 # Local endpoints & dev quantized model names
 ├── frontend/                  # Web UI (Campaign Builder + HITL Canvas)

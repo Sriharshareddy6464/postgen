@@ -2,7 +2,7 @@
 
 This document defines the mandatory engineering rules for AI coding assistants, runtime guardrails for the LangGraph agentic pipeline, and legal/regulatory compliance requirements for commercial ad generation in India.
 
-S## 1. Coding Agent Rules (IDE & Repository Standards)
+## 1. Coding Agent Rules (IDE & Repository Standards)
 
 All code generated for this repository must strictly adhere to the following rules:
 
