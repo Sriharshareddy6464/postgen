@@ -103,16 +103,14 @@ flowchart TD
 
 ---
 
-## 4. Open Decisions to Confirm Before Milestone 1
+## 4. Confirmed Architecture Decisions (Locked Before Milestone 1)
 
-Before writing application code in M1+, confirm these choices from `project_context.md`:
-
-- [ ] **Frontend framework:** Next.js (App Router) vs React + Vite + Tailwind CSS
-- [ ] **Local queue backend:** Redis (Streams/PubSub + worker loop) vs LocalStack SQS (closer AWS parity)
-- [ ] **LLM provider for Intent & Campaign Synthesizer:** OpenAI / Gemini / Anthropic / local Ollama (for offline dev)
-- [ ] **Local GPU VRAM tier:** e.g., 6 GB / 8 GB / 12 GB+ (determines default `.env.local` quantized `BASE_MODEL_NAME`)
-- [ ] **Browser trend agent engine:** Playwright (self-hosted, zero API cost) vs Firecrawl (managed)
-- [ ] **Auth strategy for MVP v1:** Lightweight JWT + RBAC (`admin`, `creative`, `reviewer`) vs OIDC/SSO stub
+- [x] **Frontend framework:** Next.js (App Router) + Tailwind CSS
+- [x] **Local queue backend:** Redis (Streams/PubSub + worker loop; SQS adapter ready for AWS)
+- [x] **LLM provider for Intent & Campaign Synthesizer:** Configurable via `LLM_PROVIDER` env var (default Gemini/OpenAI, pluggable)
+- [x] **Local GPU VRAM tier:** 6–8 GB VRAM (`lowvram`, FP8/GGUF quantized defaults)
+- [x] **Browser trend agent engine:** Playwright (self-hosted, zero API cost)
+- [x] **Auth strategy for MVP v1:** Lightweight JWT + RBAC (`admin`, `creative`, `reviewer`)
 - [x] **Doc hygiene cleanup:** Fix `S##` typo on line 5 of `AGENTS.md` and align `context.md` vs `project_context.md` reference in `project_context.md`
 
 ---
