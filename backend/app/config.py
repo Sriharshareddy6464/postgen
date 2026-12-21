@@ -80,7 +80,7 @@ class Settings(BaseSettings):
     llm_model: str = "gemini-2.5-flash"
     llm_api_key: str | None = None
     embedding_provider: Literal["gemini", "openai", "ollama"] = "gemini"
-    embedding_model: str = "text-embedding-004"
+    embedding_model: str = "gemini-embedding-001"
     ollama_base_url: str | None = None
 
     # --- Safe Browser Trend Agent ---
