@@ -1,0 +1,53 @@
+"""ORM model registry exported for Alembic metadata discovery."""
+
+from backend.app.models.entities import (
+    AuditLog,
+    BrandKnowledgeChunk,
+    Campaign,
+    CampaignApproval,
+    CampaignConcept,
+    CampaignKnowledgeLink,
+    Client,
+    ClientAsset,
+    FestivalKnowledge,
+    Job,
+    ModelRegistry,
+    StylePreset,
+    User,
+)
+from backend.app.models.enums import (
+    ApprovalStatus,
+    AssetType,
+    BatchType,
+    CampaignStatus,
+    ClientProfileType,
+    JobStatus,
+    JobType,
+    ModelTaskType,
+    UserRole,
+)
+
+__all__ = [
+    "ApprovalStatus",
+    "AssetType",
+    "AuditLog",
+    "BatchType",
+    "BrandKnowledgeChunk",
+    "Campaign",
+    "CampaignApproval",
+    "CampaignConcept",
+    "CampaignKnowledgeLink",
+    "CampaignStatus",
+    "Client",
+    "ClientAsset",
+    "ClientProfileType",
+    "FestivalKnowledge",
+    "Job",
+    "JobStatus",
+    "JobType",
+    "ModelRegistry",
+    "ModelTaskType",
+    "StylePreset",
+    "User",
+    "UserRole",
+]
