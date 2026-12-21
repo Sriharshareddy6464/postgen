@@ -36,6 +36,7 @@ ignore = [
 
 [tool.pytest.ini_options]
 minversion = "8.0"
+pythonpath = ["."]
 testpaths = [
     "backend/tests",
     "worker/tests",

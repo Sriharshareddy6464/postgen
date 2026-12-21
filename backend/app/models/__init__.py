@@ -1,20 +1,13 @@
-"""ORM model registry exported for Alembic metadata discovery."""
+"""ORM model registry exported for Alembic metadata discovery.
 
-from backend.app.models.entities import (
-    AuditLog,
-    BrandKnowledgeChunk,
-    Campaign,
-    CampaignApproval,
-    CampaignConcept,
-    CampaignKnowledgeLink,
-    Client,
-    ClientAsset,
-    FestivalKnowledge,
-    Job,
-    ModelRegistry,
-    StylePreset,
-    User,
-)
+Uses PEP 562 lazy attribute loading so importing `backend.app.models.enums`
+in lightweight contexts does not eagerly require `sqlalchemy`/`pgvector`.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
 from backend.app.models.enums import (
     ApprovalStatus,
     AssetType,
@@ -26,6 +19,31 @@ from backend.app.models.enums import (
     ModelTaskType,
     UserRole,
 )
+
+_ENTITY_NAMES = {
+    "AuditLog",
+    "BrandKnowledgeChunk",
+    "Campaign",
+    "CampaignApproval",
+    "CampaignConcept",
+    "CampaignKnowledgeLink",
+    "Client",
+    "ClientAsset",
+    "FestivalKnowledge",
+    "Job",
+    "ModelRegistry",
+    "StylePreset",
+    "User",
+}
+
+
+def __getattr__(name: str) -> Any:
+    if name in _ENTITY_NAMES:
+        from backend.app.models import entities
+
+        return getattr(entities, name)
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
 
 __all__ = [
     "ApprovalStatus",

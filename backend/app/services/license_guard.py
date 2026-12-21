@@ -10,11 +10,13 @@ blocked unless an active, unexpired commercial license is configured in
 from __future__ import annotations
 
 from datetime import UTC, date, datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from backend.app.config import Settings, get_settings
-from backend.app.models.entities import ModelRegistry
 from backend.app.models.enums import ClientProfileType
+
+if TYPE_CHECKING:
+    from backend.app.models.entities import ModelRegistry
 
 
 class LicenseComplianceError(PermissionError):

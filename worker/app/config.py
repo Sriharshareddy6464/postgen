@@ -18,6 +18,7 @@ class WorkerSettings(BaseSettings):
         env_file_encoding="utf-8",
         case_sensitive=False,
         extra="ignore",
+        protected_namespaces=("settings_",),
     )
 
     app_env: Literal["local", "staging", "prod"] = "local"

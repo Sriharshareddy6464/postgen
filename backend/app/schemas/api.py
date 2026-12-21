@@ -151,6 +151,8 @@ class KnowledgeIngestResponse(BaseModel):
 
 # --- Model Registry & Style Presets ---
 class ModelRegistryResponse(BaseModel):
+    model_config = ConfigDict(protected_namespaces=())
+
     id: uuid.UUID
     model_key: str
     display_name: str
@@ -167,10 +169,14 @@ class ModelRegistryResponse(BaseModel):
 
 
 class ModelValidationRequest(BaseModel):
+    model_config = ConfigDict(protected_namespaces=())
+
     client_profile_type: ClientProfileType
 
 
 class ModelValidationResponse(BaseModel):
+    model_config = ConfigDict(protected_namespaces=())
+
     model_key: str
     client_profile_type: ClientProfileType
     allowed: bool

@@ -7,7 +7,7 @@ from logging.config import fileConfig
 from alembic import context
 from sqlalchemy import engine_from_config, pool
 
-import backend.app.models  # noqa: F401
+import backend.app.models.entities  # noqa: F401
 from backend.app.config import get_settings
 from backend.app.db.base import Base
 

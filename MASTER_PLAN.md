@@ -212,46 +212,47 @@ flowchart TD
 **Branch:** `dev` | **Exit Gate:** All CRUD + isolation + license gating API endpoints work and pass pytest unit/integration tests.
 
 #### Task 2.1 — Storage & Queue Parity Abstractions (`backend/app/services/`)
-- [ ] `storage.py`: `boto3` S3 client using `S3_ENDPOINT_URL` (unset on AWS)
-  - [ ] Upload/download bytes & streams, presigned GET/PUT URLs, existence check, delete, SHA-256 checksum
-  - [ ] Enforce tenant-prefixed keys (`clients/{client_id}/logos/...`, `clients/{client_id}/packshots/...`, `clients/{client_id}/loras/...`, `campaigns/{client_id}/{campaign_id}/...`)
-  - [ ] Reject any path traversal or cross-client key access
-- [ ] `queue.py`: Abstract `QueueClient` interface (`enqueue`, `consume`, `ack`, `nack_or_dlq`)
-  - [ ] `RedisQueueClient` implementation for local dev
-  - [ ] `SQSQueueClient` implementation ready for AWS (zero code changes on swap)
-- [ ] `events.py`: Pub/Sub event bus for job status & HITL updates (Redis Pub/Sub locally → WebSocket/SSE stream)
+- [x] `storage.py`: `boto3` S3 client using `S3_ENDPOINT_URL` (unset on AWS)
+  - [x] Upload/download bytes & streams, presigned GET/PUT URLs, existence check, delete, SHA-256 checksum
+  - [x] Enforce tenant-prefixed keys (`clients/{client_id}/logos/...`, `clients/{client_id}/packshots/...`, `clients/{client_id}/loras/...`, `campaigns/{client_id}/{campaign_id}/...`)
+  - [x] Reject any path traversal or cross-client key access
+- [x] `queue.py`: Abstract `QueueClient` interface (`enqueue`, `consume`, `ack`, `nack_or_dlq`)
+  - [x] `RedisQueueClient` implementation for local dev
+  - [x] `SQSQueueClient` implementation ready for AWS (zero code changes on swap)
+- [x] `events.py`: Pub/Sub event bus for job status & HITL updates (Redis Pub/Sub locally → WebSocket/SSE stream)
 
 #### Task 2.2 — Authentication, RBAC & Audit Logging
-- [ ] Minimal JWT auth (or OIDC stub) with `user_id` and role (`admin`, `creative`, `reviewer`)
-- [ ] Tenant-access middleware/dependency ensuring `client_id` is validated against user authorization
-- [ ] Reusable `audit_log()` service recording approvals, brand asset uploads, model overrides, and exports
+- [x] Minimal JWT auth (PyJWT + Argon2 via `pwdlib`) with `user_id` and role (`admin`, `creative`, `reviewer`)
+- [x] Tenant-access & RBAC dependencies (`get_current_user`, `require_roles`)
+- [x] Reusable `record_audit_log()` service recording approvals, brand asset uploads, model overrides, and exports
 
 #### Task 2.3 — Client Brand Vault API
-- [ ] `POST/GET/PATCH /api/v1/clients` — create/manage `CONTRACTED_CLIENT` vs `INTERNAL_SPEC` profiles
-  - [ ] Require `authorization_doc_ref` metadata when profile is `CONTRACTED_CLIENT`
-  - [ ] Auto-flag `requires_spec_watermark=true` for `INTERNAL_SPEC`
-- [ ] `POST/GET/DELETE /api/v1/clients/{client_id}/assets` — upload/list transparent PNG logos, packshots, and `.safetensors` LoRA weights via `boto3`
-  - [ ] Validate transparent PNG alpha channel for logos/packshots
-  - [ ] Validate allowed extensions and max upload sizes
-- [ ] `POST /api/v1/clients/{client_id}/knowledge/ingest` — chunk, embed, and store brand guidelines/approved claims in `brand_knowledge_chunks` scoped strictly to `client_id`
-- [ ] `GET /api/v1/clients/{client_id}/knowledge` — list indexed brand knowledge chunks (strictly filtered by `client_id`)
+- [x] `POST/GET/PATCH /api/v1/clients` — create/manage `CONTRACTED_CLIENT` vs `INTERNAL_SPEC` profiles
+  - [x] Require `authorization_doc_ref` metadata when profile is `CONTRACTED_CLIENT`
+  - [x] Auto-flag `requires_spec_watermark=true` for `INTERNAL_SPEC`
+- [x] `POST/GET/DELETE /api/v1/clients/{client_id}/assets` — upload/list transparent PNG logos, packshots, and `.safetensors` LoRA weights via `boto3`
+  - [x] Validate transparent PNG alpha channel for logos/packshots
+  - [x] Validate allowed extensions and max upload sizes
+- [x] `POST /api/v1/clients/{client_id}/knowledge/ingest` — chunk and store brand guidelines/approved claims in `brand_knowledge_chunks` scoped strictly to `client_id`
+- [x] `GET /api/v1/clients/{client_id}/knowledge` — list indexed brand knowledge chunks (strictly filtered by `client_id`)
 
 #### Task 2.4 — Model Registry & Style Preset API (License Gating)
-- [ ] `GET /api/v1/models` — list models with license status, commercial eligibility, and VRAM requirements
-- [ ] `enforce_commercial_license(model_key, client_profile_type)` guardrail:
-  - [ ] Block `COMMERCIAL_ALLOWED=false` models for `CONTRACTED_CLIENT` live campaigns unless active license key is present in env/config
-  - [ ] Default all jobs to Apache 2.0 / MIT commercial-safe models
-- [ ] `GET /api/v1/styles` — list Style Radio Button presets mapped to workflow templates & default models
-- [ ] `GET /api/v1/health` & `/api/v1/ready` — DB, S3/MinIO, and Queue health probes
+- [x] `GET /api/v1/models` — list models with license status, commercial eligibility, and VRAM requirements
+- [x] `enforce_commercial_license(model_key, client_profile_type)` guardrail:
+  - [x] Block `COMMERCIAL_ALLOWED=false` models for `CONTRACTED_CLIENT` live campaigns unless active license key is present in env/config
+  - [x] Default all jobs to Apache 2.0 / MIT commercial-safe models
+- [x] `GET /api/v1/styles` — list Style Radio Button presets mapped to workflow templates & default models
+- [x] `GET /api/v1/health` & `/api/v1/ready` — DB, S3/MinIO, and Queue health probes
 
 #### Task 2.5 — Backend Test Suite (M2)
-- [ ] Tests verifying strict `client_id` tenant isolation on asset keys and DB reads
-- [ ] Tests verifying `COMMERCIAL_ALLOWED=false` model rejection on `CONTRACTED_CLIENT` jobs
-- [ ] Tests verifying `INTERNAL_SPEC` profiles enforce `requires_spec_watermark=true`
-- [ ] Tests verifying FastAPI never imports or calls ComfyUI directly
+- [x] Tests verifying strict `client_id` tenant isolation on asset keys and DB reads (`test_storage_isolation.py`)
+- [x] Tests verifying `COMMERCIAL_ALLOWED=false` model rejection on `CONTRACTED_CLIENT` jobs (`test_license_guard.py`)
+- [x] Tests verifying `INTERNAL_SPEC` / `CONTRACTED_CLIENT` schema rules & JWT secret enforcement (`test_schemas_and_auth.py`)
+- [x] Tests verifying FastAPI never imports or calls ComfyUI directly + Alembic `checkpoint*` filter + zero hardcoded `localhost` (`test_architecture_invariants.py`)
+- [ ] Run full suite (`test_storage_isolation.py` & `test_schemas_and_auth.py`) inside backend `.venv` / Docker container with `backend/requirements.txt` installed (`8/8` pure-Python tests green locally)
 
 #### Task 2.6 — Milestone 2 Wrap-Up
-- [ ] Commit all M2 updates on `dev` and push `origin dev`
+- [x] Commit all M2 updates on `dev` and push `origin dev`
 
 ---
 
