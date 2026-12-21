@@ -200,7 +200,8 @@ flowchart TD
 - [x] Seed 1 sample `INTERNAL_SPEC` demo profile (e.g., Maggi demo for spec pitch) and 1 synthetic `CONTRACTED_CLIENT` profile with dummy packshot/logo + verified claims
 
 #### Task 1.5 — Milestone 1 Wrap-Up
-- [ ] Verify clean live boot from scratch (`docker compose down -v` → `up` → migrate → seed) — *requires Docker Desktop daemon running + `.env.local`*
+- [x] Verify clean live boot from scratch (`docker compose down -v` → `up` → migrate → double-run seed)
+- [x] Add `include_object` filter in `backend/alembic/env.py` to ignore LangGraph `checkpoint*` tables
 - [x] Validate `docker compose config --quiet` and `python -m compileall` across all M1 modules
 - [x] Commit all M1 changes on `dev` and push `origin dev`
 
