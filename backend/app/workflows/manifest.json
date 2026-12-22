@@ -1,0 +1,161 @@
+{
+  "schema_version": "1.0.0",
+  "allowed_class_types": [
+    "CheckpointLoaderSimple",
+    "LoraLoader",
+    "CLIPTextEncode",
+    "EmptyLatentImage",
+    "KSampler",
+    "VAEDecode",
+    "SaveImage",
+    "LoadImage",
+    "ImagePadForOutpaint",
+    "VAEEncodeForInpaint"
+  ],
+  "templates": {
+    "style_bw_line_sketch_1x1.json": {
+      "kind": "style_preview",
+      "aspect_ratio": "1:1",
+      "default_width": 1024,
+      "default_height": 1024,
+      "mutable_fields": {
+        "model_name": { "node_id": "1", "input_key": "ckpt_name" },
+        "lora_name": { "node_id": "2", "input_key": "lora_name" },
+        "lora_strength": { "node_id": "2", "input_key": "strength_model" },
+        "prompt": { "node_id": "3", "input_key": "text" },
+        "negative_prompt": { "node_id": "4", "input_key": "text" },
+        "width": { "node_id": "5", "input_key": "width" },
+        "height": { "node_id": "5", "input_key": "height" },
+        "batch_size": { "node_id": "5", "input_key": "batch_size" },
+        "seed": { "node_id": "6", "input_key": "seed" }
+      }
+    },
+    "style_minimalist_vector_1x1.json": {
+      "kind": "style_preview",
+      "aspect_ratio": "1:1",
+      "default_width": 1024,
+      "default_height": 1024,
+      "mutable_fields": {
+        "model_name": { "node_id": "1", "input_key": "ckpt_name" },
+        "lora_name": { "node_id": "2", "input_key": "lora_name" },
+        "lora_strength": { "node_id": "2", "input_key": "strength_model" },
+        "prompt": { "node_id": "3", "input_key": "text" },
+        "negative_prompt": { "node_id": "4", "input_key": "text" },
+        "width": { "node_id": "5", "input_key": "width" },
+        "height": { "node_id": "5", "input_key": "height" },
+        "batch_size": { "node_id": "5", "input_key": "batch_size" },
+        "seed": { "node_id": "6", "input_key": "seed" }
+      }
+    },
+    "style_hyper_realistic_studio_1x1.json": {
+      "kind": "style_preview",
+      "aspect_ratio": "1:1",
+      "default_width": 1024,
+      "default_height": 1024,
+      "mutable_fields": {
+        "model_name": { "node_id": "1", "input_key": "ckpt_name" },
+        "lora_name": { "node_id": "2", "input_key": "lora_name" },
+        "lora_strength": { "node_id": "2", "input_key": "strength_model" },
+        "prompt": { "node_id": "3", "input_key": "text" },
+        "negative_prompt": { "node_id": "4", "input_key": "text" },
+        "width": { "node_id": "5", "input_key": "width" },
+        "height": { "node_id": "5", "input_key": "height" },
+        "batch_size": { "node_id": "5", "input_key": "batch_size" },
+        "seed": { "node_id": "6", "input_key": "seed" }
+      }
+    },
+    "style_festive_3d_1x1.json": {
+      "kind": "style_preview",
+      "aspect_ratio": "1:1",
+      "default_width": 1024,
+      "default_height": 1024,
+      "mutable_fields": {
+        "model_name": { "node_id": "1", "input_key": "ckpt_name" },
+        "lora_name": { "node_id": "2", "input_key": "lora_name" },
+        "lora_strength": { "node_id": "2", "input_key": "strength_model" },
+        "prompt": { "node_id": "3", "input_key": "text" },
+        "negative_prompt": { "node_id": "4", "input_key": "text" },
+        "width": { "node_id": "5", "input_key": "width" },
+        "height": { "node_id": "5", "input_key": "height" },
+        "batch_size": { "node_id": "5", "input_key": "batch_size" },
+        "seed": { "node_id": "6", "input_key": "seed" }
+      }
+    },
+    "fanout_1x1_carousel.json": {
+      "kind": "fanout_outpaint",
+      "aspect_ratio": "1:1",
+      "default_width": 1024,
+      "default_height": 1024,
+      "mutable_fields": {
+        "model_name": { "node_id": "1", "input_key": "ckpt_name" },
+        "lora_name": { "node_id": "2", "input_key": "lora_name" },
+        "lora_strength": { "node_id": "2", "input_key": "strength_model" },
+        "prompt": { "node_id": "3", "input_key": "text" },
+        "negative_prompt": { "node_id": "4", "input_key": "text" },
+        "seed": { "node_id": "6", "input_key": "seed" },
+        "reference_image": { "node_id": "9", "input_key": "image" },
+        "pad_left": { "node_id": "10", "input_key": "left" },
+        "pad_top": { "node_id": "10", "input_key": "top" },
+        "pad_right": { "node_id": "10", "input_key": "right" },
+        "pad_bottom": { "node_id": "10", "input_key": "bottom" }
+      }
+    },
+    "fanout_4x5_ig_feed.json": {
+      "kind": "fanout_outpaint",
+      "aspect_ratio": "4:5",
+      "default_width": 896,
+      "default_height": 1120,
+      "mutable_fields": {
+        "model_name": { "node_id": "1", "input_key": "ckpt_name" },
+        "lora_name": { "node_id": "2", "input_key": "lora_name" },
+        "lora_strength": { "node_id": "2", "input_key": "strength_model" },
+        "prompt": { "node_id": "3", "input_key": "text" },
+        "negative_prompt": { "node_id": "4", "input_key": "text" },
+        "seed": { "node_id": "6", "input_key": "seed" },
+        "reference_image": { "node_id": "9", "input_key": "image" },
+        "pad_left": { "node_id": "10", "input_key": "left" },
+        "pad_top": { "node_id": "10", "input_key": "top" },
+        "pad_right": { "node_id": "10", "input_key": "right" },
+        "pad_bottom": { "node_id": "10", "input_key": "bottom" }
+      }
+    },
+    "fanout_9x16_reels_story.json": {
+      "kind": "fanout_outpaint",
+      "aspect_ratio": "9:16",
+      "default_width": 720,
+      "default_height": 1280,
+      "mutable_fields": {
+        "model_name": { "node_id": "1", "input_key": "ckpt_name" },
+        "lora_name": { "node_id": "2", "input_key": "lora_name" },
+        "lora_strength": { "node_id": "2", "input_key": "strength_model" },
+        "prompt": { "node_id": "3", "input_key": "text" },
+        "negative_prompt": { "node_id": "4", "input_key": "text" },
+        "seed": { "node_id": "6", "input_key": "seed" },
+        "reference_image": { "node_id": "9", "input_key": "image" },
+        "pad_left": { "node_id": "10", "input_key": "left" },
+        "pad_top": { "node_id": "10", "input_key": "top" },
+        "pad_right": { "node_id": "10", "input_key": "right" },
+        "pad_bottom": { "node_id": "10", "input_key": "bottom" }
+      }
+    },
+    "fanout_16x9_youtube_linkedin.json": {
+      "kind": "fanout_outpaint",
+      "aspect_ratio": "16:9",
+      "default_width": 1280,
+      "default_height": 720,
+      "mutable_fields": {
+        "model_name": { "node_id": "1", "input_key": "ckpt_name" },
+        "lora_name": { "node_id": "2", "input_key": "lora_name" },
+        "lora_strength": { "node_id": "2", "input_key": "strength_model" },
+        "prompt": { "node_id": "3", "input_key": "text" },
+        "negative_prompt": { "node_id": "4", "input_key": "text" },
+        "seed": { "node_id": "6", "input_key": "seed" },
+        "reference_image": { "node_id": "9", "input_key": "image" },
+        "pad_left": { "node_id": "10", "input_key": "left" },
+        "pad_top": { "node_id": "10", "input_key": "top" },
+        "pad_right": { "node_id": "10", "input_key": "right" },
+        "pad_bottom": { "node_id": "10", "input_key": "bottom" }
+      }
+    }
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "1": {
+    "class_type": "CheckpointLoaderSimple",
+    "inputs": { "ckpt_name": "qwen-image-fp8.safetensors" }
+  },
+  "2": {
+    "class_type": "LoraLoader",
+    "inputs": {
+      "model": ["1", 0],
+      "clip": ["1", 1],
+      "lora_name": "none.safetensors",
+      "strength_model": 0.0,
+      "strength_clip": 0.0
+    }
+  },
+  "3": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "clip": ["2", 1],
+      "text": "seamless square carousel campaign extension matching approved visual lighting and palette"
+    }
+  },
+  "4": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "clip": ["2", 1],
+      "text": "distorted logo, altered packaging, visible seam, garbled text, watermark"
+    }
+  },
+  "9": {
+    "class_type": "LoadImage",
+    "inputs": { "image": "approved_concept.png" }
+  },
+  "10": {
+    "class_type": "ImagePadForOutpaint",
+    "inputs": { "image": ["9", 0], "left": 0, "top": 0, "right": 0, "bottom": 0, "feathering": 40 }
+  },
+  "11": {
+    "class_type": "VAEEncodeForInpaint",
+    "inputs": { "pixels": ["10", 0], "vae": ["1", 2], "mask": ["10", 1], "grow_mask_by": 8 }
+  },
+  "6": {
+    "class_type": "KSampler",
+    "inputs": {
+      "model": ["2", 0],
+      "positive": ["3", 0],
+      "negative": ["4", 0],
+      "latent_image": ["11", 0],
+      "seed": 42,
+      "steps": 22,
+      "cfg": 6.0,
+      "sampler_name": "dpmpp_2m",
+      "scheduler": "karras",
+      "denoise": 0.85
+    }
+  },
+  "7": {
+    "class_type": "VAEDecode",
+    "inputs": { "samples": ["6", 0], "vae": ["1", 2] }
+  },
+  "8": {
+    "class_type": "SaveImage",
+    "inputs": { "images": ["7", 0], "filename_prefix": "postgen_fanout_1x1" }
+  }
+}
