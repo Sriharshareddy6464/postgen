@@ -10,8 +10,10 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from backend.app.api.auth import router as auth_router
+from backend.app.api.campaigns import router as campaigns_router
 from backend.app.api.clients import router as clients_router
 from backend.app.api.health import router as health_router
+from backend.app.api.internal import router as internal_router
 from backend.app.api.registry import router as registry_router
 from backend.app.config import get_settings
 
@@ -22,7 +24,7 @@ def create_app() -> FastAPI:
     settings = get_settings()
     app = FastAPI(
         title=settings.app_name,
-        version="0.2.0",
+        version="0.5.0",
         docs_url="/docs",
         redoc_url="/redoc",
     )
@@ -40,6 +42,8 @@ def create_app() -> FastAPI:
     app.include_router(auth_router, prefix=API_V1_PREFIX)
     app.include_router(clients_router, prefix=API_V1_PREFIX)
     app.include_router(registry_router, prefix=API_V1_PREFIX)
+    app.include_router(campaigns_router, prefix=API_V1_PREFIX)
+    app.include_router(internal_router, prefix=API_V1_PREFIX)
     return app
 
 

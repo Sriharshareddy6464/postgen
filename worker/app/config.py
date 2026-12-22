@@ -59,6 +59,7 @@ class WorkerSettings(BaseSettings):
     comfyui_poll_interval_sec: float = Field(default=1.0, gt=0.0, le=10.0)
     comfyui_timeout_sec: float = Field(default=180.0, ge=5.0, le=900.0)
     internal_callback_secret: str = ""
+    backend_callback_url: str = ""
 
     # Provenance / C2PA
     c2pa_enabled: bool = False

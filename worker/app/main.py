@@ -14,6 +14,7 @@ from datetime import UTC, datetime
 from typing import Any
 
 import boto3
+import httpx
 import redis
 
 from worker.app.comfyui_adapter import get_comfyui_adapter
@@ -124,6 +125,28 @@ class WorkerQueueAdapter:
                 self._redis.lpush(self.queue_name, json.dumps(payload))
 
 
+def _notify_backend_reconcile(
+    settings: WorkerSettings,
+    *,
+    job_id: str,
+    endpoint_suffix: str,
+    body: dict[str, Any],
+) -> None:
+    if not settings.backend_callback_url or not settings.internal_callback_secret:
+        return
+    url = f"{settings.backend_callback_url.rstrip('/')}/api/v1/internal/jobs/{job_id}/{endpoint_suffix}"
+    try:
+        resp = httpx.post(
+            url,
+            headers={"X-Internal-Secret": settings.internal_callback_secret},
+            json=body,
+            timeout=10.0,
+        )
+        resp.raise_for_status()
+    except Exception as exc:
+        logger.warning("Backend reconciliation callback failed for job %s: %s", job_id, exc)
+
+
 def run_worker() -> None:
     settings = get_worker_settings()
     logging.basicConfig(level=getattr(logging, settings.log_level.upper(), logging.INFO))
@@ -164,13 +187,53 @@ def run_worker() -> None:
         receipt_handle, payload, raw_body = item
         attempts = int(payload.get("_attempts", 0)) + 1
         try:
-            processor.process_job(payload)
+            results = processor.process_job(payload)
+            if payload.get("job_id"):
+                _notify_backend_reconcile(
+                    settings,
+                    job_id=str(payload["job_id"]),
+                    endpoint_suffix="complete",
+                    body={
+                        "job_type": str(payload["job_type"]),
+                        "campaign_id": str(payload["campaign_id"]),
+                        "client_id": str(payload["client_id"]),
+                        "style_key": str(payload.get("style_key", "minimalist_vector")),
+                        "model_key": str(payload.get("model_key", "qwen-image")),
+                        "prompt_used": str(payload.get("prompt", "")),
+                        "outputs": [
+                            {
+                                "aspect_ratio": r.aspect_ratio,
+                                "s3_key": r.s3_key,
+                                "seed": r.seed,
+                                "sha256": r.sha256,
+                                "disclosure_label": r.provenance.get("postgen_asci_disclosure") or None,
+                                "spec_watermark_applied": r.spec_watermark_applied,
+                                "provenance_embedded": True,
+                            }
+                            for r in results
+                        ],
+                    },
+                )
             queue.ack(receipt_handle, raw_body)
         except Exception as exc:
             logger.exception("Worker job failed (attempt %d/%d): %s", attempts, settings.job_max_attempts, exc)
             to_dlq = attempts >= settings.job_max_attempts
             payload["_attempts"] = attempts
             queue.nack_or_dlq(receipt_handle, raw_body, payload, to_dlq=to_dlq, reason=str(exc))
+            if payload.get("job_id") and payload.get("campaign_id") and payload.get("client_id"):
+                _notify_backend_reconcile(
+                    settings,
+                    job_id=str(payload["job_id"]),
+                    endpoint_suffix="fail",
+                    body={
+                        "job_type": str(payload.get("job_type", "GENERATE_CONCEPT_PREVIEWS")),
+                        "campaign_id": str(payload["campaign_id"]),
+                        "client_id": str(payload["client_id"]),
+                        "error_message": str(exc)[:4000],
+                        "attempts": attempts,
+                        "is_dlq": to_dlq,
+                    },
+                )
             if to_dlq and payload.get("campaign_id"):
                 processor.events.publish(
                     str(payload["campaign_id"]),
