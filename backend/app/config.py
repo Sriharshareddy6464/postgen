@@ -65,7 +65,8 @@ class Settings(BaseSettings):
 
     # --- ComfyUI & VRAM-Aware Model Switching ---
     comfyui_base_url: str = ""
-    comfyui_mock_mode: bool = True
+    comfyui_mode: Literal["mock", "live"] = "mock"
+    worker_concurrency: int = Field(default=1, ge=1, le=8)
     base_model_name: str = "qwen-image-fp8.safetensors"
     preview_model_name: str = "flux2-klein-4b-fp8.safetensors"
     model_quantization: Literal["fp8", "gguf", "fp16", "bf16"] = "fp8"

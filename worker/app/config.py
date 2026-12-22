@@ -45,16 +45,19 @@ class WorkerSettings(BaseSettings):
 
     # ComfyUI & VRAM-Aware Switching
     comfyui_base_url: str = ""
-    comfyui_mock_mode: bool = True
+    comfyui_mode: Literal["mock", "live"] = "mock"
     base_model_name: str = "qwen-image-fp8.safetensors"
     preview_model_name: str = "flux2-klein-4b-fp8.safetensors"
     model_quantization: Literal["fp8", "gguf", "fp16", "bf16"] = "fp8"
     vram_mode: Literal["lowvram", "medvram", "highvram"] = "lowvram"
     max_batch_size: int = Field(default=1, ge=1, le=8)
+    workflows_dir: str = "backend/app/workflows"
 
-    # Worker Polling & Retries
+    # Worker Polling & Retries (default concurrency=1 prevents GPU OOMs)
     worker_concurrency: int = Field(default=1, ge=1, le=8)
     job_max_attempts: int = Field(default=3, ge=1, le=10)
+    comfyui_poll_interval_sec: float = Field(default=1.0, gt=0.0, le=10.0)
+    comfyui_timeout_sec: float = Field(default=180.0, ge=5.0, le=900.0)
     internal_callback_secret: str = ""
 
     # Provenance / C2PA

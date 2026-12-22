@@ -115,6 +115,11 @@ services:
       S3_ENDPOINT_URL: ${S3_ENDPOINT_URL:-http://minio:9000}
       REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
       COMFYUI_BASE_URL: ${COMFYUI_BASE_URL:-http://comfyui:8188}
+      COMFYUI_MODE: ${COMFYUI_MODE:-mock}
+      WORKER_CONCURRENCY: ${WORKER_CONCURRENCY:-1}
+      WORKFLOWS_DIR: /app/backend/app/workflows
+    volumes:
+      - ./backend/app/workflows:/app/backend/app/workflows:ro
     depends_on:
       postgres:
         condition: service_healthy
