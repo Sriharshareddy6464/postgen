@@ -5,11 +5,9 @@ from __future__ import annotations
 import json
 import re
 import uuid
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-from sqlalchemy.orm import Session
-
-from backend.app.agents.festival_rag import evaluate_cultural_sensitivity
+from backend.app.agents.cultural_checks import evaluate_cultural_sensitivity
 from backend.app.agents.llm import LLMClient
 from backend.app.agents.schemas import (
     ASCIComplianceSummary,
@@ -20,7 +18,11 @@ from backend.app.agents.schemas import (
     StructuralTrendMetadata,
     VerifiedClaimRef,
 )
-from backend.app.models.entities import CampaignKnowledgeLink
+
+if TYPE_CHECKING:
+    from sqlalchemy.orm import Session
+
+    from backend.app.models.entities import CampaignKnowledgeLink
 
 # ASCI SGC Guidelines — Strictly prohibited even WITH an AI label (AGENTS.md Section 3.A).
 _ASCI_PROHIBITED_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
@@ -34,7 +36,7 @@ _ASCI_PROHIBITED_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     (
         "fictional_authority_figure",
         re.compile(
-            r"\b(ai\s+(doctor|physician|dermatologist|dentist|nutritionist|expert)\s+(endors|recommend)|fake\s+doctor\s+endors)\b",
+            r"\b(ai\s+(doctor|physician|dermatologist|dentist|nutritionist|expert)\s+(endors\w*|recommend\w*)|fake\s+doctor\s+endors\w*)\b",
             re.I,
         ),
     ),
@@ -326,6 +328,8 @@ def persist_campaign_knowledge_link(
     trend_ctx: StructuralTrendMetadata,
 ) -> CampaignKnowledgeLink:
     """Persist synthesized Brand x Festival x Trend relationship back to KB (tenant-scoped)."""
+    from backend.app.models.entities import CampaignKnowledgeLink
+
     link = CampaignKnowledgeLink(
         client_id=client_id,
         campaign_id=campaign_id,

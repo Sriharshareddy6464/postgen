@@ -261,56 +261,48 @@ flowchart TD
 **Branch:** `dev` | **Exit Gate:** Given a prompt (e.g., *"Create poster & post for Maggi for coming festival Christmas"*), the agents produce a grounded, schema-validated JSON Campaign Brief with cultural/ASCI flags and zero hallucinated claims.
 
 #### Task 3.1 — Intent & Entity Extraction Agent (`backend/app/agents/intent.py`)
-- [ ] Define Pydantic output schema: `brand_query`, `client_id`, `festival_or_event`, `style_key`, `target_platforms`, `aspect_ratios`, `explicit_user_offers_or_claims`, `language`, `tone_override`
-- [ ] Structured LLM extraction with deterministic fallback validation
-- [ ] Reject ambiguous or disallowed inputs (e.g., deepfake/impersonation/NCII requests per MeitY rules) early with clear policy error
+- [x] Define Pydantic output schema: `brand_query`, `client_id`, `festival_or_event`, `style_key`, `target_platforms`, `aspect_ratios`, `explicit_user_offers_or_claims`, `language`, `tone_override`
+- [x] Structured LLM extraction via pluggable `LLM_PROVIDER` (`llm.py`: Gemini, OpenAI, Anthropic, Ollama)
+- [x] Reject ambiguous or disallowed inputs (e.g., deepfake/impersonation/NCII requests per MeitY rules) early with `DisallowedPromptError`
+- [x] Verify embedding dimension parity (`gemini-embedding-001` with `outputDimensionality=1536` matching `0001_initial_schema.py` `Vector(1536)`, rejecting `text-embedding-004` 768-dim mismatch)
 
 #### Task 3.2 — Festival Core Memory RAG (`backend/app/agents/festival_rag.py`)
-- [ ] Embedding + vector similarity query over `festival_knowledge`
-- [ ] Return structured motifs, color palettes, dates, regional variations, tone guidelines, and `cultural_redlines`
-- [ ] Cultural Sensitivity Checker:
-  - [ ] Detect mismatched regional/religious iconography
-  - [ ] Flag deity placement near consumable/alcohol/meat packaging
-  - [ ] Flag stereotyping risk and set `requires_cultural_human_review=true` with explicit reasons
+- [x] Embedding + vector similarity query over `festival_knowledge` (with case-insensitive DB fallback)
+- [x] Return structured motifs, color palettes, dates, regional variations, tone guidelines, and `cultural_redlines`
+- [x] Cultural Sensitivity Checker (`cultural_checks.py`):
+  - [x] Detect mismatched regional/religious iconography (e.g., Pongal vs kite motifs)
+  - [x] Flag deity placement near consumable/alcohol/meat packaging & Eid + alcohol/pork
+  - [x] Flag stereotyping risk and set `requires_cultural_human_review=true` with explicit reasons
 
 #### Task 3.3 — Local Client Brand Vault RAG (`backend/app/agents/brand_rag.py`)
-- [ ] Strict `WHERE client_id = :client_id` vector similarity filter on `brand_knowledge_chunks` (enforce parameter as required, non-optional arg)
-- [ ] Fetch brand hex codes, typography rules, verified `allowed_claims`, transparent PNG logos, packshot `s3_key`s, and client LoRA `s3_key`
-- [ ] Never return or reference another tenant's assets/chunks
+- [x] Strict mandatory keyword-only `client_id: uuid.UUID` filter on `clients`, `client_assets`, and `brand_knowledge_chunks`
+- [x] Fetch brand hex codes, typography rules, verified `allowed_claims`, transparent PNG logos, packshot `s3_key`s, and client LoRA `s3_key`
+- [x] Never return or reference another tenant's assets/chunks
 
 #### Task 3.4 — Safe Social / Browser Trend Agent (`backend/app/agents/browser_agent.py`)
-- [ ] Implement `robots.txt` checker with caching and respectful fail-closed behavior (skip disallowed paths)
-- [ ] Implement per-domain rate limiter, request timeout, and clean User-Agent identification
-- [ ] Extract **only structural metadata** using Playwright / Firecrawl:
-  - [ ] Layout archetypes (split hero, minimal badge, festival frame, etc.)
-  - [ ] Trending color palette hex codes
-  - [ ] Copy hook formats & caption tone/CTA style
-  - [ ] Hashtag themes
-- [ ] **Hard Block:** Never download, store, or forward competitor images/artwork into image-to-image inputs
-- [ ] Graceful degradation with cached/fallback trend templates if network/source is blocked or rate-limited
+- [x] Implement `robots.txt` checker (`RobotsGuard`) with caching and fail-closed behavior (skip disallowed/unreadable paths)
+- [x] Implement per-domain rate limiter, short timeout cap, and clean User-Agent identification
+- [x] Extract **only structural metadata** using Playwright (aborting `image`/`media`/`font`/`stylesheet` requests):
+  - [x] Layout archetypes, color palette hex codes, hook formats, caption tone, hashtag themes
+- [x] **Hard Block:** Never download, store, or forward competitor images/artwork into image-to-image inputs
+- [x] Graceful degradation to fallback `StructuralTrendMetadata` payload on timeout, robots disallow, or error
 
 #### Task 3.5 — Campaign Synthesizer & Guardrails (`backend/app/agents/synthesizer.py`)
-- [ ] Merge Brand DNA + Festival context + Structural Trends into strict JSON `CampaignBrief`:
-  - [ ] `visual_prompt` (style-aware, reserving explicit anchor zones for real logo/packshot)
-  - [ ] `negative_prompt` (exclude garbled text, fake logos, prohibited tropes)
-  - [ ] `headline_copy`, `subheadline_copy`, `cta_text`, `social_caption`, `hashtags`
-  - [ ] `anchored_assets` (logo/packshot `s3_key` references — never ask diffusion to redraw brand logos)
-  - [ ] `claims_used` (with source citation: `brand_vault:<chunk_id>` or `user_prompt`)
-  - [ ] `asci_compliance` (`prohibited_hits`, `requires_ai_label`, `suggested_label`, `is_paid_recommendation`)
-  - [ ] `cultural_review_flags`
-- [ ] **Zero-Hallucination Claim Validator:** Post-LLM check stripping/rejecting any numeric discounts, prices, percentages, nutritional claims, or endorsements not traced to `brand_vault` or `user_prompt`
-- [ ] **ASCI Prohibited-Content Classifier:** Block fabricated testimonials, exaggerated before/after claims, fake real facilities, unauthorized likenesses/deepfakes, and fictional authority figures (e.g., AI doctor)
-- [ ] Persist synthesized Brand × Festival × Trend summary back to `campaign_knowledge_links` (scoped by `client_id`)
+- [x] Merge Brand DNA + Festival context + Structural Trends into strict Pydantic `CampaignBrief` (`extra="forbid"`):
+  - [x] `visual_prompt`, `negative_prompt`, `headline_copy`, `subheadline_copy`, `cta_text`, `social_caption`, `hashtags`, `anchored_assets`
+  - [x] `asci_disclosure_required`, `cultural_redline_flags`, `verified_claims_used`, `stripped_unverified_claims`, `requires_cultural_human_review`, `requires_spec_watermark`, `asci_compliance`
+- [x] **Zero-Hallucination Claim Validator:** Retain only claims grounded in Brand Vault or user prompt; strip invented discounts/prices/percentages/claims
+- [x] **ASCI Prohibited-Content Classifier:** Block fabricated testimonials, exaggerated before/after claims, fake real facilities, unauthorized likenesses/deepfakes, and fictional authority figures (e.g., AI doctor)
+- [x] Persist synthesized Brand × Festival × Trend summary back to `campaign_knowledge_links` (scoped by `client_id`)
 
 #### Task 3.6 — Agent Unit & Guardrail Tests (M3)
-- [ ] Test cross-tenant RAG isolation (Client A query returns 0 chunks from Client B)
-- [ ] Test zero-hallucination validator strips invented `"50% OFF"` / `"100% healthy"` claims
-- [ ] Test cultural sensitivity flag triggers on deity-on-consumable prompt scenarios
-- [ ] Test `robots.txt` disallow + no-artwork-download invariant in browser agent
-- [ ] Test ASCI blocker rejects fabricated testimonial / AI doctor prompts
+- [x] Test embedding dimension parity across `0001_initial_schema.py`, `Settings`, `.env.example`, and mocked Gemini provider (`test_embedding_parity.py`)
+- [x] Test `robots.txt` disallow, fail-closed error, timeout graceful fallback, and zero-image extraction (`test_browser_agent.py`)
+- [x] Test offline mocked LLM `CampaignBrief` output, zero-hallucination stripping, ASCI blocker, MeitY refusal, cultural redlines, and mandatory `client_id` isolation (`test_synthesizer_and_guardrails.py`)
 
 #### Task 3.7 — Milestone 3 Wrap-Up
-- [ ] Commit all M3 updates on `dev` and push `origin dev`
+- [x] Run offline pytest suite (`23 passed in 0.33s`) and `python -m compileall`
+- [x] Commit all M3 updates on `dev` and push `origin dev`
 
 ---
 
