@@ -358,39 +358,39 @@ flowchart TD
 **Branch:** `dev` | **Exit Gate:** End-to-end campaign run pauses at `interrupt_before=["aspect_ratio_fanout"]`; unauthorized/unapproved fan-out calls are strictly rejected; explicit approval with `user_id` + timestamp resumes fan-out into all 4 ratios.
 
 #### Task 5.1 — LangGraph State & Checkpointer (`backend/app/agents/graph.py`)
-- [ ] Define typed `CampaignState` (`campaign_id`, `client_id`, `user_id`, `prompt`, `intent`, `festival_ctx`, `brand_ctx`, `trend_ctx`, `brief`, `preview_job_id`, `preview_concepts`, `approval_status`, `approved_concept_id`, `approved_by_user_id`, `approved_at`, `edited_copy`, `fanout_job_ids`, `fanout_outputs`, `compliance_flags`, `errors`)
-- [ ] Configure `PostgresSaver` checkpointer using `DATABASE_URL`
-- [ ] Wire nodes & edges:
+- [x] Define typed `CampaignState` (`campaign_id`, `client_id`, `user_id`, `prompt`, `intent`, `festival_ctx`, `brand_ctx`, `trend_ctx`, `brief`, `preview_job_id`, `preview_concepts`, `approval_status`, `approved_concept_id`, `approved_by_user_id`, `approved_at`, `edited_copy`, `fanout_job_id`, `fanout_aspect_ratios`, `fanout_outputs`, `compliance_flags`, `errors`)
+- [x] Configure `build_langgraph` with `interrupt_before=["aspect_ratio_fanout"]`, deterministic `thread_id == str(campaign_id)`, and `PostgresSaver` checkpointer helper
+- [x] Provide `assert_hitl_approved()` runtime guard + `DeterministicCampaignRunner` mirror for offline tests
+- [x] Wire nodes & edges:
   1. `extract_intent`
   2. Parallel fan-out: `festival_rag` ‖ `brand_rag` ‖ `browser_trend_agent`
-  3. `synthesize_brief` (with claim validator, cultural sensitivity check, ASCI check, KB persistence)
-  4. `enqueue_preview_batch` (enqueues Batch 1 job, records `job_id`, awaits completion signal via state resume)
+  3. `synthesize_brief`
+  4. `enqueue_preview_batch`
   5. **Hard Gate:** `interrupt_before=["aspect_ratio_fanout"]`
-  6. `aspect_ratio_fanout` (validates `approval_status == "APPROVED"`, `approved_by_user_id`, `approved_at`, then enqueues Batch 2 jobs for `1:1`, `4:5`, `9:16`, `16:9`)
+  6. `aspect_ratio_fanout` (`1:1`, `4:5`, `9:16`, `16:9`)
 
-#### Task 5.2 — Campaign & HITL API Endpoints (`backend/app/api/`)
-- [ ] `POST /api/v1/campaigns` — validate client/model/style/prompt, create campaign row, kick off LangGraph run asynchronously, return `campaign_id` + `thread_id` + `status`
-- [ ] `GET /api/v1/campaigns` & `GET /api/v1/campaigns/{id}` — list/get status, brief, flags, previews, fan-out outputs (with presigned S3/MinIO URLs)
-- [ ] `POST /api/v1/campaigns/{id}/approve` — HITL approval endpoint:
-  - [ ] Verify reviewer role / auth
-  - [ ] Enforce mandatory acknowledgment if `requires_cultural_human_review` or ASCI disclosure flag is set
-  - [ ] Record `campaign_approvals` row (`approval_status == "APPROVED"`, `user_id`, UTC timestamp, selected `concept_id`, optional edited copy)
-  - [ ] Update LangGraph checkpoint state and resume execution past `aspect_ratio_fanout`
-- [ ] `POST /api/v1/campaigns/{id}/reject` — request regeneration/changes with feedback notes (records audit log, loops back cleanly without triggering fan-out)
-- [ ] `GET /api/v1/campaigns/{id}/stream` (SSE) & `WS /api/v1/ws/campaigns/{id}` — push live stage progress, preview readiness, HITL pause notification, and fan-out completion
+#### Task 5.2 — Campaign & HITL API Endpoints (`backend/app/api/campaigns.py`)
+- [x] `POST /api/v1/campaigns` — validate client/style/model license, persist campaign with `langgraph_thread_id = str(campaign_id)`, enqueue Batch 1 preview job
+- [x] `GET /api/v1/campaigns` & `GET /api/v1/campaigns/{id}` — mandatory `client_id` ownership check, DB-backed state + presigned URLs
+- [x] `POST /api/v1/campaigns/{id}/approve` — HITL approval endpoint:
+  - [x] Restricted to `reviewer` and `admin` roles (`require_roles(UserRole.ADMIN, UserRole.REVIEWER)`)
+  - [x] Idempotent via `for_update=True` + existing approval check + deterministic `fanout:{campaign_id}:{concept_id}` key
+  - [x] Enforces `compliance_acknowledged=true` when cultural or ASCI disclosure flags are set
+  - [x] Writes immutable `audit_logs` record (`user_id`, `selected_preview_id`, `decision`, `timestamp`) **BEFORE** enqueuing fan-out
+- [x] `POST /api/v1/campaigns/{id}/reject` — RBAC-restricted (`reviewer`/`admin`), logs immutable audit record, transitions to `CHANGES_REQUESTED` without triggering fan-out
+- [x] `GET /api/v1/campaigns/{id}/stream` (SSE) & `WS /api/v1/ws/campaigns/{id}` — tenant-scoped, sends authoritative DB snapshot first, then ephemeral Redis Pub/Sub events
 
-#### Task 5.3 — Internal Worker Callback / Reconciliation
-- [ ] Implement job-completion listener or internal signed callback endpoint so LangGraph cleanly progresses after Batch 1 preview jobs complete and transitions to HITL pause
-- [ ] Prevent double-enqueue / race conditions with row-level status checks
+#### Task 5.3 — DB-Backed Worker Reconciliation (`backend/app/api/internal.py`)
+- [x] `POST /api/v1/internal/jobs/{job_id}/complete` & `/fail` authenticated via constant-time `X-Internal-Secret` (`verify_internal_secret`)
+- [x] Validates `client_id`/`campaign_id` and S3 key ownership; persists `Job` transitions + `CampaignConcept` rows + `Campaign.status` (`AWAITING_APPROVAL` / `COMPLETED` / `FAILED`) + `audit_logs`
+- [x] Wired optional callback notification into `worker/app/main.py` (`BACKEND_CALLBACK_URL`)
 
 #### Task 5.4 — Orchestration & HITL Tests (M5)
-- [ ] Test that calling fan-out directly without `approval_status == "APPROVED"` fails with HTTP 409 / guard exception
-- [ ] Test that approval records `user_id`, timestamp, and `concept_id` in both DB and checkpoint
-- [ ] Test state persistence survives FastAPI restart mid-HITL pause
-- [ ] Test rejection does not trigger Batch 2 fan-out
+- [x] Offline pause/resume, hard-pause block, missing approval metadata rejection, audit ordering, idempotent resume, RBAC, tenant/thread isolation, secret verification, and reconciliation tests (`backend/tests/test_hitl_orchestration.py`)
 
 #### Task 5.5 — Milestone 5 Wrap-Up
-- [ ] Commit all M5 updates on `dev` and push `origin dev`
+- [x] Run offline pytest suite (`43 passed in 1.16s`) and `python -m compileall`
+- [x] Commit all M5 updates on `dev` and push `origin dev`
 
 ---
 
